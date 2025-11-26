@@ -1,5 +1,5 @@
 {
-  "name": "you-should-probably-change-this",
+  "name": "basic-nodejs",
   "version": "0.0.0",
   "type": "module",
   "description": "A starter project for running an express server using Node.js",
