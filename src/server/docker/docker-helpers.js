@@ -77,7 +77,7 @@ export function getAllRunningContainers() {
   if (BYPASS_DOCKER) return [];
 
   const containerData = [];
-  const output = execSync(`docker ps -a --no-trunc --format json`)
+  const output = execSync(`docker ps -a --no-trunc --format {{json .}}`)
     .toString()
     .split(`\n`);
   output.forEach((line) => {
@@ -85,10 +85,13 @@ export function getAllRunningContainers() {
     let obj = JSON.parse(line);
     obj = Object.fromEntries(
       Object.entries(obj).map(([k, v]) => {
+        if (k.toLowerCase() === "id") {
+          return ["id", v];
+        }
         return [k[0].toLowerCase() + k.substring(1), v];
       }),
     );
-    const { image, command, state, iD: id, status, size, createdAt } = obj;
+    const { image, command, state, id, status, size, createdAt } = obj;
     containerData.push({ image, id, command, state, status, size, createdAt });
   });
   return containerData;
