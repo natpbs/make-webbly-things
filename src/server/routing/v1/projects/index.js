@@ -24,6 +24,7 @@ import { getDirListing } from "../files/middleware.js";
 
 import { Router } from "express";
 import multer from "multer";
+import { getProject } from "../../../database/project.js";
 export const projects = Router();
 
 const { WEB_EDITOR_APPS_HOSTNAME } = process.env;
@@ -83,6 +84,29 @@ projects.get(
   checkProjectHealth,
   (_req, res) => {
     res.send(res.locals.healthStatus);
+  },
+);
+
+/**
+ * Ask endpoint for caddy on demand tls.
+ * Returns 200 if the domain query parameter corresponds to an existing project.
+ */
+projects.get(
+  `/check`,
+  (req, res) => {
+    const { domain } = req.query;
+    if (!domain) {
+      return req(400).send(`Missing domain`)
+    }
+    const slug = domain?.split(`.`)[0];
+    if (!slug || domain !== `${slug}.${WEB_EDITOR_APPS_HOSTNAME}`) {
+      return req.status(400).send(`Invalid domain`);
+    }
+    const project = getProject(slug, false);
+    if (!project) {
+      return eq.status(404).send(`No project ${project}`)
+    }
+    res.send(slug);
   },
 );
 
