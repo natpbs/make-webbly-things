@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
-import { CONTENT_DIR, TESTING } from "../../helpers.js";
+import { CONTENT_DIR, BYPASS_SCREENSHOT } from "../../helpers.js";
 
 const { WEB_EDITOR_APPS_HOSTNAME } = process.env;
 const SCREENSHOT_DIR = join(CONTENT_DIR, `__screenshots`);
@@ -18,7 +18,7 @@ const debounce = {};
  * request for a screenshot while there's already an
  * outstanding request will simply reset the timeout.
  */
-export async function scheduleScreenShot(project, bypass = TESTING) {
+export async function scheduleScreenShot(project, bypass = BYPASS_SCREENSHOT) {
   if (bypass) return;
   const { slug } = project;
   if (debounce[slug]) clearTimeout(debounce[slug]);
@@ -31,7 +31,7 @@ export async function scheduleScreenShot(project, bypass = TESTING) {
 /**
  * Use playwright to screenshot this project.
  */
-async function screenshot(slug, bypass = TESTING) {
+async function screenshot(slug, bypass = BYPASS_SCREENSHOT) {
   if (bypass) return;
 
   const browser = await chromium.launch();

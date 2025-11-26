@@ -13,6 +13,7 @@ export const BYPASS_DOCKER = !!process.env.BYPASS_DOCKER || BYPASS_DEPENDENCIES;
 export const BYPASS_CADDY = !!process.env.BYPASS_CADDY || BYPASS_DEPENDENCIES;
 
 export const TESTING = process.env.NODE_ENV === `TESTING`;
+export const BYPASS_SCREENSHOT = TESTING || process.env.BYPASS_SCREENSHOT;
 export const isWindows = process.platform === `win32`;
 export const npm = isWindows ? `npm.cmd` : `npm`;
 export const npx = isWindows ? `npx.cmd` : `npx`;
