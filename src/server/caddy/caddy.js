@@ -23,6 +23,14 @@ export class PortBinding {
   }
 }
 
+function buildHost(slug, env) {
+  let schema = "";
+  if (env.TLS_ENABLED === "false") {
+    schema = "http://"
+  }
+  return `${schema}${slug}.${env.WEB_EDITOR_APPS_HOSTNAME}`
+}
+
 /**
  * Remove an entry from the Caddyfile
  */
@@ -30,7 +38,7 @@ export function removeCaddyEntry(project, env = process.env) {
   if (BYPASS_CADDY) return;
 
   const { slug } = project;
-  const host = `${slug}.${env.WEB_EDITOR_APPS_HOSTNAME}`;
+  const host = buildHost(slug, env);
   const re = new RegExp(`\\n${host}\\s*\\{[\\w\\W]+?\\n\\}\\n`, `gm`);
   const data = readFileSync(caddyFile).toString().replace(re, ``);
   writeFileSync(caddyFile, data);
@@ -47,8 +55,10 @@ export function removeCaddyEntry(project, env = process.env) {
 export function setupCaddy(env = process.env) {
   if (BYPASS_CADDY) return;
 
+  const schema = process.env.TLS_ENABLED === "false" ? "http://" : ""
   const config = readFileSync(defaultCaddyFile)
     .toString()
+    .replaceAll(`$SCHEMA`, schema)
     .replaceAll(`$WEB_EDITOR_HOSTNAME`, env.WEB_EDITOR_HOSTNAME)
     .replaceAll(`$WEB_EDITOR_APPS_HOSTNAME`, env.WEB_EDITOR_APPS_HOSTNAME)
     .replaceAll(`$WEB_EDITOR_APP_SECRET`, env.WEB_EDITOR_APP_SECRET)
@@ -69,7 +79,7 @@ export function startCaddy() {
   const DEBUG = readFileSync(caddyFile)
     .toString()
     .match(/{[\s\r\n]*debug[\s\r\n]*}/);
-
+ 
   spawn(`caddy start --config ${caddyFile}`, {
     shell: true,
     stdio: DEBUG ? `inherit` : `ignore`,
@@ -112,7 +122,7 @@ export function updateCaddyFile(project, port, env = process.env) {
   portBindings[slug] ??= new PortBinding(port);
   const binding = portBindings[slug];
   const data = readFileSync(caddyFile).toString();
-  const host = `\n${slug}.${env.WEB_EDITOR_APPS_HOSTNAME}`;
+  const host = `\n${buildHost(slug, env)}`;
   const index = data.indexOf(host);
 
   // Update the binding
