@@ -1,5 +1,6 @@
 {
 	# debug
+	auto_https off
 }
 
 $SCHEMA$WEB_EDITOR_HOSTNAME {

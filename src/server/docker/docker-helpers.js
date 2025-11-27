@@ -77,7 +77,7 @@ export function getAllRunningContainers() {
   if (BYPASS_DOCKER) return [];
 
   const containerData = [];
-  const output = execSync(`docker ps -a --no-trunc --format {{json .}}`)
+  const output = execSync(`docker ps -a --no-trunc --format '{{json .}}'`)
     .toString()
     .split(`\n`);
   output.forEach((line) => {
